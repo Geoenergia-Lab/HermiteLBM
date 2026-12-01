@@ -87,6 +87,7 @@ namespace LBM
             deviceHostFunctionReturnType inline constexpr array(const Args... args) : data_{args...}
             {
                 static_assert(sizeof...(Args) == N, "Incorrect number of arguments");
+                static_assert((std::is_same_v<std::remove_cv_t<Args>, std::remove_cv_t<T>> && ...), "All arguments must match element type T");
             }
 
             /**
@@ -487,7 +488,9 @@ namespace LBM
                     if (match)
                     {
                         if (count == K)
+                        {
                             return data_[i];
+                        }
                         ++count;
                     }
                 }

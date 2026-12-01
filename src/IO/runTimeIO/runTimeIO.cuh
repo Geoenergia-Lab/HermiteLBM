@@ -197,6 +197,11 @@ namespace LBM
             runTimeObjects_.save(hostWriteBuffer_, programCtrl_.timeStep());
         }
 
+        __host__ [[nodiscard]] inline constexpr host::array<host::PINNED, scalar_t> &buffer() noexcept
+        {
+            return hostWriteBuffer_;
+        }
+
     private:
         /**
          * @brief Reference to the mesh

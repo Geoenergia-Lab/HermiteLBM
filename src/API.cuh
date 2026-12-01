@@ -53,6 +53,11 @@ SourceFiles
 namespace LBM
 {
 
+/**
+ * @brief Shorthand for __restrict__
+ **/
+#define ptrRestrict __restrict__
+
 #define GPU_COMPILER_ERROR_MSG "GPU compiler not found"
 
 #define deviceHostFunctionReturnType [[nodiscard]] __device__ __host__
@@ -278,7 +283,7 @@ namespace LBM
 #endif
             }
 
-            hostFunctionReturnType inline deviceError_t destroy(deviceStream_t stream) noexcept
+            hostFunctionReturnType inline deviceError_t destroy(const deviceStream_t &stream) noexcept
             {
 #if defined(__HIP__)
                 return hipStreamDestroy(stream);
@@ -290,7 +295,7 @@ namespace LBM
 #endif
             }
 
-            hostFunctionReturnType inline deviceError_t synchronize(deviceStream_t stream) noexcept
+            hostFunctionReturnType inline deviceError_t synchronize(const deviceStream_t &stream) noexcept
             {
 #if defined(__HIP__)
                 return hipStreamSynchronize(stream);
@@ -451,7 +456,13 @@ namespace LBM
         }
 
         template <typename T>
-        hostFunctionReturnType inline deviceError_t memcpyPeerAsync(T *const dst, const int dstDeviceId, const T *const src, const int srcDeviceId, const size_t count, const deviceStream_t stream) noexcept
+        hostFunctionReturnType inline deviceError_t memcpyPeerAsync(
+            T *const ptrRestrict dst,
+            const int dstDeviceId,
+            const T *const ptrRestrict src,
+            const int srcDeviceId,
+            const size_t count,
+            const deviceStream_t &stream) noexcept
         {
 #if defined(__HIP__)
             return hipMemcpyPeerAsync(dst, dstDeviceId, src, srcDeviceId, count, stream);
@@ -464,7 +475,7 @@ namespace LBM
         }
 
         template <typename T>
-        hostFunctionReturnType inline deviceError_t memcpyAsync(T *const dst, const T *const src, const size_t count, const deviceMemcpyType_t kind, const deviceStream_t stream) noexcept
+        hostFunctionReturnType inline deviceError_t memcpyAsync(T *const dst, const T *const src, const size_t count, const deviceMemcpyType_t kind, const deviceStream_t &stream) noexcept
         {
 #if defined(__HIP__)
             return hipMemcpyAsync(dst, src, count, static_cast<deviceMemcpyKind>(kind), stream);

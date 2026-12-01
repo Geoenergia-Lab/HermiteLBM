@@ -567,9 +567,22 @@ namespace LBM
          * @param[in] stream Device execution stream to copy over
          **/
         template <typename T>
-        __host__ inline void memcpyPeerAsync(T *const ptrRestrict destPtr, const deviceIndex_t destDevice, const T *const ptrRestrict srcPtr, const deviceIndex_t srcDevice, const host::label_t nPoints, const deviceStream_t &stream) noexcept
+        __host__ inline void memcpyPeerAsync(
+            T *const ptrRestrict destPtr,
+            const deviceIndex_t destDevice,
+            const T *const ptrRestrict srcPtr,
+            const deviceIndex_t srcDevice,
+            const host::label_t nPoints,
+            const deviceStream_t &stream) noexcept
         {
-            errorHandler::handleInline(API::memcpyPeerAsync(destPtr, destDevice, srcPtr, srcDevice, nPoints * sizeof(T), stream));
+            errorHandler::handleInline(
+                API::memcpyPeerAsync(
+                    destPtr,
+                    destDevice,
+                    srcPtr,
+                    srcDevice,
+                    nPoints * sizeof(T),
+                    stream));
         }
     }
 }

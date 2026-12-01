@@ -123,6 +123,11 @@ namespace LBM
             }
         }
 
+        __host__ inline constexpr const device::ptrCollection<3, scalar_t> UMean(const host::label_t deviceIdx) noexcept
+        {
+            return U_.meanPtrs(deviceIdx);
+        }
+
     private:
         /**
          * @brief Reference to lattice mesh

@@ -126,12 +126,24 @@ namespace LBM
              * @param[in] Pi Device symmetric tensor field containing the stress tensor values on the GPU
              * @param[in] programCtrl The program control object
              **/
+            // hostFunctionReturnType velocityVector(
+            //     const host::latticeMesh &mesh,
+            //     const kernel::ptrCollection &devPtrs,
+            //     const programControl &programCtrl) noexcept
+            //     : BaseType(ObjectType::name, mesh, devPtrs, programCtrl),
+            //       UMean_(nameMean_, name_, mesh, programCtrl, (BaseType::doMean() || BaseType::doPrime() || BaseType::doPrimeSqMean())),
+            //       UPrime_(namePrime_, mesh, zeros<scalar_t, 3>(), programCtrl, BaseType::doPrime()),
+            //       UPrimeSqMean_(namePrimeSqMean_, mesh, zeros<scalar_t, 3>(), programCtrl, BaseType::doPrimeSqMean())
+            // {
+            //     BaseType::template configure<Kernel>(programCtrl);
+            // }
+
             hostFunctionReturnType velocityVector(
                 const host::latticeMesh &mesh,
                 const kernel::ptrCollection &devPtrs,
                 const programControl &programCtrl) noexcept
                 : BaseType(ObjectType::name, mesh, devPtrs, programCtrl),
-                  UMean_(nameMean_, name_, mesh, programCtrl, (BaseType::doMean() || BaseType::doPrime() || BaseType::doPrimeSqMean())),
+                  UMean_(nameMean_, name_, mesh, programCtrl, true),
                   UPrime_(namePrime_, mesh, zeros<scalar_t, 3>(), programCtrl, BaseType::doPrime()),
                   UPrimeSqMean_(namePrimeSqMean_, mesh, zeros<scalar_t, 3>(), programCtrl, BaseType::doPrimeSqMean())
             {

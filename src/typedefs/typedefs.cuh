@@ -55,11 +55,6 @@ SourceFiles
 namespace LBM
 {
     /**
-     * @brief Shorthand for __restrict__
-     **/
-#define ptrRestrict __restrict__
-
-    /**
      * @brief Shorthand for name_t and words_t
      **/
     typedef std::string name_t;

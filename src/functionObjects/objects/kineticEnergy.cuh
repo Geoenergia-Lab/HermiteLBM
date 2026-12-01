@@ -236,38 +236,38 @@ namespace LBM
 
             /**
              * @brief Access to the pointers of the instantaneous field
-             * @param[in] idx Memory index
+             * @param[in] deviceIdx Device index
              **/
-            hostFunctionReturnType inline constexpr const device::ptrCollection<ObjectType::N, scalar_t> instantaneousPtrs(const host::label_t idx) noexcept
+            hostFunctionReturnType inline constexpr const device::ptrCollection<ObjectType::N, scalar_t> instantaneousPtrs(const host::label_t deviceIdx) noexcept
             {
-                return k_.ptr(idx);
+                return k_.ptr(deviceIdx);
             }
 
             /**
              * @brief Access to the pointers of the time averaged field
-             * @param[in] idx Memory index
+             * @param[in] deviceIdx Device index
              **/
-            hostFunctionReturnType inline constexpr const device::ptrCollection<ObjectType::N, scalar_t> meanPtrs(const host::label_t idx) noexcept
+            hostFunctionReturnType inline constexpr const device::ptrCollection<ObjectType::N, scalar_t> meanPtrs(const host::label_t deviceIdx) noexcept
             {
-                return {kMean_.ptr(idx)};
+                return {kMean_.ptr(deviceIdx)};
             }
 
             /**
              * @brief Access to the pointers of the perturbation field
-             * @param[in] idx Memory index
+             * @param[in] deviceIdx Device index
              **/
-            hostFunctionReturnType inline constexpr const device::ptrCollection<ObjectType::N, scalar_t> primePtrs(const host::label_t idx) noexcept
+            hostFunctionReturnType inline constexpr const device::ptrCollection<ObjectType::N, scalar_t> primePtrs(const host::label_t deviceIdx) noexcept
             {
-                return {kPrime_.ptr(idx)};
+                return {kPrime_.ptr(deviceIdx)};
             }
 
             /**
              * @brief Access to the pointers of the mean of the square of the perturbation field
-             * @param[in] idx Memory index
+             * @param[in] deviceIdx Device index
              **/
-            hostFunctionReturnType inline constexpr const device::ptrCollection<ObjectType::N, scalar_t> primeSqMeanPtrs(const host::label_t idx) noexcept
+            hostFunctionReturnType inline constexpr const device::ptrCollection<ObjectType::N, scalar_t> primeSqMeanPtrs(const host::label_t deviceIdx) noexcept
             {
-                return {kPrimeSqMean_.ptr(idx)};
+                return {kPrimeSqMean_.ptr(deviceIdx)};
             }
 
         private:

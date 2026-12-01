@@ -76,12 +76,12 @@ namespace LBM
 
             if constexpr (coeff == -1)
             {
-                return idxStream(idxDev, 0); // East stream
+                return idxStream(idxDev, 0); // West stream
             }
 
             if constexpr (coeff == +1)
             {
-                return idxStream(idxDev, 2); // West stream
+                return idxStream(idxDev, 2); // East stream
             }
         }
 

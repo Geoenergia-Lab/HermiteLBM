@@ -176,6 +176,25 @@ namespace LBM
                 free_device_pointers();
             }
 
+            hostFunctionReturnType inline constexpr T *const ptrRestrict ptr(const host::label_t index) const noexcept
+            {
+                return ptr_[index];
+            }
+
+            /**
+             * @brief Construct a base object of N points
+             * @param[in] nPoints Number of points in the array
+             * @param[in] mesh The lattice mesh
+             * @param[in] programCtrl The program control object
+             **/
+            hostFunctionReturnType arrayBase(
+                const host::label_t nPoints,
+                const host::latticeMesh &mesh,
+                const programControl &programCtrl) noexcept
+                : ptr_(allocate_n(mesh, programCtrl, nPoints)),
+                  mesh_(mesh),
+                  programCtrl_(programCtrl) {}
+
             /**
              * @brief Disable copying
              **/
@@ -207,6 +226,26 @@ namespace LBM
                     });
 
                 host::free(ptr_);
+            }
+
+            hostFunctionReturnType devPtr_t<T> allocate_n(const host::latticeMesh &mesh, const programControl &programCtrl, const host::label_t nPoints) const noexcept
+            {
+                devPtr_t<T> result = host::allocate<T *>(mesh.nDevices().size(), nullptr);
+
+                ifAllocationAllowed(
+                    [&]()
+                    {
+                        GPU::forAll(
+                            mesh.nDevices(),
+                            [&](const host::label_t GPU_x, const host::label_t GPU_y, const host::label_t GPU_z)
+                            {
+                                const host::label_t virtualDeviceIndex = GPU::idx(GPU_x, GPU_y, GPU_z, mesh.nDevices<axis::X>(), mesh.nDevices<axis::Y>());
+                                result[virtualDeviceIndex] = device::allocate<T>(nPoints, programCtrl.deviceList()[virtualDeviceIndex]);
+                                cudaMemset(result[virtualDeviceIndex], 0, nPoints * sizeof(T));
+                            });
+                    });
+
+                return result;
             }
         };
     }
