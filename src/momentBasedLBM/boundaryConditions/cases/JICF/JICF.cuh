@@ -122,13 +122,13 @@ namespace LBM
             {
                 // Do the Blasius velocity profile
                 const scalar_t x = point.value<axis::X, scalar_t>();
-                const scalar_t U_z = uBlasius(x) * device::U_West[0] / R();
+                const scalar_t U_z = Blasius::profile(x) * device::U_West[0] / R();
 
                 // Do the top hat velocity profile
                 const scalar_t y = point.value<axis::Y, scalar_t>() - center<axis::Y>();
                 const scalar_t z = point.value<axis::Z, scalar_t>() - center<axis::Z>();
                 const scalar_t r = math::sqrt(math::pow<2>(y) + math::pow<2>(z));
-                const scalar_t A = (math::erf((device::L_char - static_cast<scalar_t>(2) * r) / (static_cast<scalar_t>(2) * math::sqrt(device::sigma))) + math::erf((device::L_char + static_cast<scalar_t>(2) * r) / (static_cast<scalar_t>(2) * math::sqrt(device::sigma)))) / (static_cast<scalar_t>(2) * math::erf(device::L_char / (static_cast<scalar_t>(2) * math::sqrt(device::sigma))));
+                const scalar_t A = topHat::profile(r);
                 const scalar_t U_x = A * device::U_West[0];
 
                 if constexpr (InletNeumannRho)
@@ -184,41 +184,12 @@ namespace LBM
             }
         }
 
-        template <typename T>
-        deviceFunctionReturnType static inline consteval T tauBlasius() noexcept
-        {
-            return static_cast<T>(0.332057);
-        }
-
-        template <typename T>
-        deviceFunctionReturnType static inline consteval T alphaBlasius() noexcept
-        {
-            return static_cast<T>(0.432089);
-        }
-
-        template <typename T>
-        deviceFunctionReturnType static inline consteval T alphaSqBlasius() noexcept
-        {
-            return math::constexpr_pow<2, T, alphaBlasius<double>()>();
-        }
-
-        template <typename T>
-        deviceFunctionReturnType static inline consteval T coeffBlasius() noexcept
-        {
-            return static_cast<T>(tauBlasius<double>() - ((static_cast<double>(2) * alphaBlasius<double>()) / math::constants::sqrtpi<double>()));
-        }
-
-        deviceFunctionReturnType static inline constexpr scalar_t uBlasius(const scalar_t y) noexcept
-        {
-            return math::erf(alphaBlasius<scalar_t>() * y) + (y * math::exp(-alphaSqBlasius<scalar_t>() * math::pow<2>(y)) * coeffBlasius<scalar_t>());
-        }
-
         template <const axis::type alpha>
         deviceFunctionReturnType static inline constexpr scalar_t center() noexcept
         {
             if constexpr (alpha == axis::Z)
             {
-                return static_cast<scalar_t>(256);
+                return static_cast<scalar_t>(384);
             }
             return static_cast<scalar_t>(0.5) * static_cast<scalar_t>(device::latticeMesh::nPoints[alpha] - static_cast<device::label_t>(1));
         }
