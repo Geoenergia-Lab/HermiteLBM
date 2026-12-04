@@ -108,8 +108,8 @@ namespace LBM
              * @note Elements will be default-initialized or zero-initialized
              **/
             [[nodiscard]] inline constexpr array() = default;
-            deviceHostFunctionReturnType array(const array<T, N> &) = delete;
-            deviceHostFunctionReturnType array &operator=(const array<T, N> &) = delete;
+            // deviceHostFunctionReturnType array(const array<T, N> &) = delete;
+            // deviceHostFunctionReturnType array &operator=(const array<T, N> &) = delete;
 
             /**
              * @brief Addition operator

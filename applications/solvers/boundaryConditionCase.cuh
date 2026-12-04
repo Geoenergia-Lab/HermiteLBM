@@ -56,10 +56,10 @@ namespace LBM
      * @brief Define the boundary condition case
      **/
     // using BoundaryConditionCase = channelFlow;
-    // using BoundaryConditionCase = lidDrivenCavity;
+    using BoundaryConditionCase = lidDrivenCavity;
     // using BoundaryConditionCase = jetFlow;
     // using BoundaryConditionCase = benchmark;
-    using BoundaryConditionCase = JICF;
+    // using BoundaryConditionCase = JICF;
 }
 
 #endif

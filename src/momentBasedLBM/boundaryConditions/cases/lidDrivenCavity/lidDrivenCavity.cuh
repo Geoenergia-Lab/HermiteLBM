@@ -111,9 +111,7 @@ namespace LBM
             // Wall velocities
             const scalar_t nBoundaries = boundaryNormal.template countBoundaries<scalar_t>();
             const symmetricTensor boundarySwitches = {boundaryNormal.template isWest<scalar_t>(), boundaryNormal.template isEast<scalar_t>(), boundaryNormal.template isNorth<scalar_t>(), boundaryNormal.template isSouth<scalar_t>(), boundaryNormal.template isBack<scalar_t>(), boundaryNormal.template isFront<scalar_t>()};
-            moments[axis::index<axis::X>()] = U<axis::X>(boundarySwitches, nBoundaries);
-            moments[axis::index<axis::Y>()] = U<axis::Y>(boundarySwitches, nBoundaries);
-            moments[axis::index<axis::Z>()] = U<axis::Z>(boundarySwitches, nBoundaries);
+            velocityBoundaryCondition::apply<0, 1, 2, 3, 4, 5>(moments, boundarySwitches, nBoundaries);
 
             // The x derivative is positive if West wall. Subtract if East.
             const scalar_t dUxdx = (Ux_interior - moments[axis::index<axis::X>()]) * x_normal * not_y_boundary * not_z_boundary;
@@ -137,29 +135,6 @@ namespace LBM
             moments[axis::index<axis::Z, axis::Z>()] = (moments[axis::index<axis::Z>()] * moments[axis::index<axis::Z>()]) - (device::tau * velocitySetBase::cs2<scalar_t, 2>() * dUzdz);
 
             return;
-        }
-
-    private:
-        /**
-         * @brief Branchless computation of the velocity component based on the boundary
-         * @tparam alpha The axis direction (X, Y or Z)
-         * @param[in] boundarySwitches Switches indicating active boundary conditions
-         * @param[in] n_boundaries Number of active boundaries
-         * @return Velocity component value
-         **/
-        template <const axis::type alpha>
-        __device__ static inline constexpr scalar_t U(const symmetricTensor &boundarySwitches, const scalar_t n_boundaries) noexcept
-        {
-            axis::assertions::validate<alpha, axis::NOT_NULL>();
-
-            // Calculate the boundary velocity value
-            return ((boundarySwitches[0] * device::U_West[alpha]) +
-                    (boundarySwitches[1] * device::U_East[alpha]) +
-                    (boundarySwitches[2] * device::U_North[alpha]) +
-                    (boundarySwitches[3] * device::U_South[alpha]) +
-                    (boundarySwitches[4] * device::U_Back[alpha]) +
-                    (boundarySwitches[5] * device::U_Front[alpha])) /
-                   n_boundaries;
         }
     };
 }

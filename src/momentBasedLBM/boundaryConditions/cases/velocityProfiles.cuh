@@ -52,6 +52,65 @@ SourceFiles
 
 namespace LBM
 {
+    struct velocityBoundaryCondition
+    {
+        template <const axis::type alpha, const int Direction>
+        deviceFunctionReturnType static inline constexpr scalar_t selectU() noexcept
+        {
+            if constexpr (Direction == 0)
+            {
+                return device::U_West[alpha];
+            }
+            else if constexpr (Direction == 1)
+            {
+                return device::U_East[alpha];
+            }
+            else if constexpr (Direction == 2)
+            {
+                return device::U_North[alpha];
+            }
+            else if constexpr (Direction == 3)
+            {
+                return device::U_South[alpha];
+            }
+            else if constexpr (Direction == 4)
+            {
+                return device::U_Back[alpha];
+            }
+            else if constexpr (Direction == 5)
+            {
+                return device::U_Front[alpha];
+            }
+            else
+            {
+                static_assert(Direction >= 0 && Direction < 6, "invalid boundary direction");
+            }
+        }
+
+        /**
+         * @brief Branchless computation of the velocity component based on the boundary
+         * @tparam alpha The axis direction (X, Y or Z)
+         * @param[in] boundarySwitches Switches indicating active boundary conditions
+         * @param[in] n_boundaries Number of active boundaries
+         * @return Velocity component value
+         **/
+        template <const axis::type alpha, const int... Directions>
+        deviceFunctionReturnType static inline constexpr scalar_t apply(const symmetricTensor &boundarySwitches, const scalar_t n_boundaries) noexcept
+        {
+            axis::assertions::validate<alpha, axis::NOT_NULL>();
+
+            return ((boundarySwitches[Directions] * selectU<alpha, Directions>()) + ... + scalar_t{0}) / n_boundaries;
+        }
+
+        template <const int... Directions>
+        __device__ static inline constexpr void apply(momentsArray &moments, const symmetricTensor &boundarySwitches, const scalar_t n_boundaries) noexcept
+        {
+            moments[axis::index<axis::X>()] = apply<axis::X, Directions...>(boundarySwitches, n_boundaries);
+            moments[axis::index<axis::Y>()] = apply<axis::Y, Directions...>(boundarySwitches, n_boundaries);
+            moments[axis::index<axis::Z>()] = apply<axis::Z, Directions...>(boundarySwitches, n_boundaries);
+        }
+    };
+
     struct topHat
     {
         deviceHostFunctionReturnType static inline constexpr scalar_t profile(const scalar_t r, const scalar_t L, const scalar_t sigma) noexcept
